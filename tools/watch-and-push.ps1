@@ -57,6 +57,22 @@ function Invoke-SyncCommitAndPush {
     return $false
   }
 
+  $lockFile = Join-Path $RepoRoot ".git\index.lock"
+  if (Test-Path $lockFile) {
+    $gitProcs = Get-Process git -ErrorAction SilentlyContinue
+    if ($gitProcs) {
+      Write-Log "Git is busy (.git/index.lock exists). Waiting..."
+      return $false
+    }
+    $ageSec = ((Get-Date) - (Get-Item $lockFile).LastWriteTime).TotalSeconds
+    if ($ageSec -lt 60) {
+      Write-Log "Recent .git/index.lock exists. Waiting..."
+      return $false
+    }
+    Write-Log "Removing stale .git/index.lock (age: $([math]::Round($ageSec))s)."
+    Remove-Item $lockFile -Force -ErrorAction SilentlyContinue
+  }
+
   Push-Location $RepoRoot
   try {
     $status = git -c core.quotepath=false status --porcelain -- media/
@@ -69,7 +85,11 @@ function Invoke-SyncCommitAndPush {
     $deleted = @($lines | Where-Object { $_ -match "^(D| D)" }).Count
     $modified = $lines.Count - $added - $deleted
 
-    git add -A -- media/ | Out-Null
+    git add -A -- media/ 2>&1 | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+      Write-Log "git add failed (exit $LASTEXITCODE)"
+      return $false
+    }
     $staged = git -c core.quotepath=false diff --cached --name-only -- media/
     if (-not $staged) {
       return $true

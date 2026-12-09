@@ -1,4 +1,6 @@
 data/manifest.json
+tools/.widget-prefs.json
+tools/.last-sync.json
 .DS_Store
 Thumbs.db
 *.log

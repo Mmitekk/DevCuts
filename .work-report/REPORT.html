@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DevCuts</title>
+<style>
+:root{
+  --bg:#f4f5f8; --panel:#ffffff; --ink:#111827; --muted:#6b7280; --line:#e4e7ec;
+  --accent:#4f46e5; --accent-soft:#eef2ff; --code-bg:#0f172a; --code-ink:#e2e8f0;
+  --ok:#047857; --shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0b1020; --panel:#141b2d; --ink:#e7eaf0; --muted:#98a2b3; --line:#263149;
+    --accent:#8b8cf7; --accent-soft:#1b2340; --code-bg:#070b16; --code-ink:#d8dee9;
+    --ok:#34d399; --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 20px 72px}
+header.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:22px 24px;box-shadow:var(--shadow);margin-bottom:18px}
+header.card h1{margin:0 0 4px;font-size:24px;letter-spacing:-.01em}
+header.card .sub{color:var(--muted);font-size:13px;word-break:break-all}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{background:var(--accent-soft);color:var(--ink);border:1px solid var(--line);
+  border-radius:999px;padding:3px 11px;font-size:12.5px}
+.chip b{font-weight:600;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:22px;align-items:start}
+.toc{position:sticky;top:18px;background:var(--panel);border:1px solid var(--line);
+  border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.toc-t{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.toc ol{margin:0;padding-left:18px}
+.toc li{margin:4px 0;font-size:13px;line-height:1.45}
+.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent}
+.toc a:hover{border-bottom-color:var(--accent);color:var(--accent)}
+.toc li.toc-sec{margin:6px 0 6px 0;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.toc li.toc-sec a{font-weight:600}
+.state{background:var(--accent-soft);border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:12px;padding:14px 18px;margin-bottom:18px}
+.state h2{margin:0 0 6px;font-size:15px}
+.state p{margin:0 0 4px}
+.state p:last-child{margin-bottom:0}
+.state strong{color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:18px 22px;margin-bottom:16px;box-shadow:var(--shadow);scroll-margin-top:16px}
+.card h2{margin:0 0 8px;font-size:16px}
+.card h3{margin:14px 0 6px;font-size:13px;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+.card p,.card li{margin:6px 0}
+.card table td:nth-child(2){white-space:nowrap}
+.task{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:18px 22px 8px;margin-bottom:16px;box-shadow:var(--shadow);scroll-margin-top:16px}
+.task-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.task-n{flex:0 0 auto;min-width:26px;height:26px;border-radius:8px;background:var(--accent);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.task-h h2{margin:0;font-size:18px;letter-spacing:-.01em}
+.task-b h3{margin:18px 0 6px;font-size:14px;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+.task-b p,.task-b li{margin:6px 0}
+ul.lst,ol.lst{margin:6px 0;padding-left:22px}
+ul.lst ul,ol.lst ul,ul.lst ol,ol.lst ol{margin:4px 0}
+.check{color:var(--muted)}
+.check.on{color:var(--ok)}
+code{background:var(--accent-soft);border:1px solid var(--line);border-radius:6px;
+  padding:1px 5px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:13px 15px;
+  overflow:auto;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre code{background:none;border:0;padding:0;color:inherit}
+a{color:var(--accent)}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+blockquote{margin:10px 0;padding:4px 16px;border-left:3px solid var(--line);color:var(--muted)}
+.tw{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+th{background:var(--accent-soft)}
+footer{margin-top:22px;color:var(--muted);font-size:12px;text-align:center}
+@media (max-width:880px){ .layout{grid-template-columns:1fr} .toc{position:static;order:-1} }
+@media print{ body{background:#fff} .toc{display:none} .layout{grid-template-columns:1fr} .task{break-inside:avoid;box-shadow:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card">
+    <h1>DevCuts</h1>
+    <div class="sub">D:\GitHub\DevCuts\.work-report\REPORT.md</div>
+    <div class="chips"><span class="chip"><b>Область:</b> DevCuts</span><span class="chip"><b>Статус:</b> done</span><span class="chip"><b>Обновлено:</b> 2026-12-09 23:20</span><span class="chip"><b>Этапы:</b> 4/4</span></div>
+  </header>
+  <div class="layout">
+    <main>
+      <section class="state" id="sec-state"><h2 id="текущее-состояние">Текущее состояние</h2><p><strong>Где остановились:</strong> Сайт DevCuts развёрнут на GitHub Pages (https://mmitekk.github.io/DevCuts/), 30 стартовых видео/скриншотов загружены, фоновый наблюдатель <code>tools/watch-and-push.ps1</code> работает и авто-запускается при входе в систему. Плавающий десктоп-виджет удалён по просьбе пользователя.</p><p><strong>Что проверено:</strong> <code>node tools/build-manifest.mjs</code> и <code>node --check</code> для <code>js/app.js</code> и <code>tools/dev-server.mjs</code> пройдены без ошибок; деплой GitHub Actions <code>Deploy DevCuts to GitHub Pages</code> (<code>48364989439</code> с 30 медиафайлами и <code>48366249181</code>) завершился со статусом <code>completed success</code>; локальный наблюдатель зафиксировал <code>Push succeeded.</code> в <code>tools/watch.log</code>.</p><p><strong>Следующий шаг:</strong> При добавлении новых скриншотов, видео или папок-коллекций в <code>D:\GitHub\DevCuts\media\</code> изменения автоматически пушатся через 8 секунд и пересобираются на GitHub Pages.</p><p><strong>Не повторять:</strong> Не использовать десктоп-виджет WinForms поверх <code>run_command</code> (скрытая оболочка скрывает окно); не пушить <code>.github/workflows/*.yml</code> через HTTPS-токен без <code>workflow</code> scope (для workflow использовать SSH или GitHub Desktop).</p></section>
+      <section class="card" id="sec-stages"><h2 id="этапы">Этапы</h2><div class="tw"><table><thead><tr><th>Этап</th><th>Статус</th><th>Итог</th></tr></thead><tbody><tr><td>Дизайн и архитектура</td><td>✅ сделано</td><td>изучены PinVideoBoard и PinFilmBoard, спроектирован монохромный сайт на GitHub Pages из папки media/</td></tr><tr><td>Фронтенд и коллекции</td><td>✅ сделано</td><td>реализована masonry-сетка, фильтры, просмотр видео, модальные окна папок-коллекций и автообновление</td></tr><tr><td>Авто-синхронизация и CI</td><td>✅ сделано</td><td>настроен наблюдатель с 8-секундной задержкой, GitHub Actions workflow и загрузка 30 медиафайлов</td></tr><tr><td>Очистка и отчёт</td><td>✅ сделано</td><td>удалён десктоп-виджет по запросу пользователя и зафиксирован отчёт в .work-report/</td></tr></tbody></table></div></section>
+      <section class="card" id="sec-howto"><h2 id="как-продолжить">Как продолжить</h2><p><strong>Окружение:</strong> Windows, Git, Node.js 22+, PowerShell 5.1, GitHub Pages (Source: GitHub Actions).</p><p><strong>Команды:</strong></p><ul class="lst"><li><code>node tools/build-manifest.mjs</code> — пересобрать <code>data/manifest.json</code> из <code>media/</code></li><li><code>node tools/dev-server.mjs</code> — локальный сервер предпросмотра (<code>http://127.0.0.1:8942/</code>)</li><li><code>wscript.exe tools\Start-DevCuts-Watch.vbs</code> — тихий запуск фонового наблюдателя (также в автозагрузке Windows через <code>DevCuts-Watch.lnk</code>)</li></ul><p><strong>Точки входа:</strong> <code>index.html</code> → <code>js/app.js</code> + <code>css/style.css</code>; генератор манифеста <code>tools/build-manifest.mjs</code>; CI <code>.github/workflows/pages.yml</code>; авто-пуш <code>tools/watch-and-push.ps1</code>.</p></section>
+      <section class="task" id="task-1"><div class="task-h"><span class="task-n">1</span><h2>Монохромная витрина DevCuts, авто-синхронизация папки media/ и удаление виджета — 2026-12-09</h2></div><div class="task-b"><p><strong>Агент:</strong> Gemini 4 Hydrogen (Medium)</p><h3 id="запрос-пользователя">Запрос пользователя</h3><blockquote><p>Создать монохромный сайт на GitHub Pages (<code>D:\GitHub\DevCuts</code>) в стиле <code>PinVideoBoard</code> и <code>PinFilmBoard</code> с Pinterest-сеткой, фильтрацией, короткими видео, папками-коллекциями в модальном окне, авто-коммитом и авто-пушем из локальной папки <code>media/</code> (с задержкой 5–10 секунд для пачек файлов) и автообновлением на сайте. Затем — убрать экспериментальный десктоп-виджет, оставить только синхронизацию папки и оформить отчёт по скиллу <code>work-report</code>.</p></blockquote><h3 id="что-сделано">Что сделано</h3><ul class="lst"><li>Сверстан статический монохромный сайт в стиле <code>PinVideoBoard</code> / <code>PinFilmBoard</code>: masonry-раскладка, переключение монохром/цвет, вкладки (<code>Все</code>, <code>Скриншоты</code>, <code>Видео</code>, <code>Коллекции</code>), поиск (<code>/</code>), сортировка, лайтбокс/видеоплеер (<code>50% / 80% / ⤢</code>, <code>← / →</code>, <code>Esc</code>) и фоновый опрос <code>data/manifest.json</code> каждые 25 секунд.</li><li>Реализован генератор манифеста <code>tools/build-manifest.mjs</code>: сканирует <code>media/</code>, считывает размеры изображений и даты коммитов из <code>git log</code>, собирает подпапки в карточки-коллекции с мозаикой и счётчиком.</li><li>Настроен локальный наблюдатель <code>tools/watch-and-push.ps1</code> (запуск через <code>tools/Start-DevCuts-Watch.vbs</code> и ярлык <code>DevCuts-Watch.lnk</code> в автозагрузке Windows): задержка 8 секунд после последнего события, проверка блокировки файлов и <code>.git/index.lock</code>, <code>http.postBuffer=524288000</code>, авто-коммит и <code>git push</code> в <code>main</code>.</li><li>Настроен workflow <code>.github/workflows/pages.yml</code> и переключён GitHub Pages репозитория <code>Mmitekk/DevCuts</code> на <code>build_type: workflow</code>.</li><li>Стартовый пакет из 30 медиафайлов (<code>285.6 МБ</code>) автоматически закоммичен (<code>97b942d</code>), запушен и успешно опубликован на <code>https://mmitekk.github.io/DevCuts/</code>.</li><li>По запросу пользователя полностью удалён функционал десктоп-виджета (<code>tools/drop-widget.ps1</code>, <code>tools/Start-DevCuts-DropWidget.vbs</code>, ярлык на рабочем столе, временные файлы и блок уведомлений в <code>watch-and-push.ps1</code>).</li></ul><h3 id="изменённые-файлы">Изменённые файлы</h3><ul class="lst"><li><code>index.html</code>, <code>css/style.css</code>, <code>js/app.js</code> — монохромный интерфейс, masonry-сетка, фильтры, модалки просмотра и коллекций.</li><li><code>tools/build-manifest.mjs</code>, <code>tools/dev-server.mjs</code> — сборка <code>data/manifest.json</code> и локальный сервер.</li><li><code>tools/watch-and-push.ps1</code>, <code>tools/Start-DevCuts-Watch.vbs</code> — фоновый наблюдатель папки <code>media/</code> (8s debounce).</li><li><code>.github/workflows/pages.yml</code> — сборка и деплой на GitHub Pages.</li><li><code>.gitignore</code>, <code>media/.gitkeep</code>, <code>README.md</code> — игнорирование генерируемого манифеста/логов, документация.</li><li><code>.work-report/REPORT.md</code>, <code>.work-report/REPORT.html</code> — общий отчёт по проекту.</li></ul><h3 id="как-проверить">Как проверить</h3><ul class="lst"><li><code>node tools/build-manifest.mjs</code> — собирает <code>data/manifest.json</code> без ошибок.</li><li><code>node tools/dev-server.mjs</code> — открывает локальную версию на <code>http://127.0.0.1:8942/</code>.</li><li>Открыть <code>https://mmitekk.github.io/DevCuts/</code> — отображаются загруженные видео и скриншоты.</li></ul><h3 id="решения-и-допущения">Решения и допущения</h3><ul class="lst"><li><code>data/manifest.json</code> исключён из Git (<code>.gitignore</code>) и собирается в CI при каждом деплое, чтобы наблюдатель коммитил только <code>media/</code> без конфликтов слияния.</li><li>Для точной хронологии при сортировке «Сначала новые» в CI используется <code>git log</code> по пути файла в <code>media/</code>.</li></ul><h3 id="открытые-вопросы-и-риски">Открытые вопросы и риски</h3><ul class="lst"><li>Файлы в <code>media/</code> не должны превышать лимит GitHub в 100 МБ на файл (наблюдатель пишет предупреждение в <code>tools/watch.log</code> при размере &gt; 95 МБ).</li></ul><h3 id="ответ-пользователю">Ответ пользователю</h3><blockquote><p>Десктоп-виджет полностью удалён, оставлена только автоматическая синхронизация папки <code>D:\GitHub\DevCuts\media\</code>. Отчёт по работе создан и сохранён в <code>D:\GitHub\DevCuts\.work-report\REPORT.md</code> и <code>D:\GitHub\DevCuts\.work-report\REPORT.html</code>, все изменения закоммичены и отправлены на GitHub.</p></blockquote></div></section>
+    </main>
+    <nav class="toc"><div class="toc-t">Содержание</div><ol><li class="toc-sec"><a href="#sec-state">Текущее состояние</a></li><li class="toc-sec"><a href="#sec-stages">Этапы</a></li><li class="toc-sec"><a href="#sec-howto">Как продолжить</a></li><li><a href="#task-1">Задача 1 — Монохромная витрина DevCuts, авто-синхронизация папки media/ и удаление виджета — 2026-12-09</a></li></ol></nav>
+  </div>
+  <footer>Сгенерировано из D:\GitHub\DevCuts\.work-report\REPORT.md · 2026-12-09 23:20</footer>
+</div>
+</body>
+</html>

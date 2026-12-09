@@ -115,13 +115,6 @@ function Invoke-SyncCommitAndPush {
       }
     }
     Write-Log "Push succeeded."
-    try {
-      @{
-        timestamp = (Get-Date).ToString("o")
-        message = $msg
-        status = "ok"
-      } | ConvertTo-Json | Set-Content -Path (Join-Path $PSScriptRoot ".last-sync.json") -Encoding UTF8
-    } catch {}
     return $true
   } finally {
     Pop-Location

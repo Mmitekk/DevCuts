@@ -444,4 +444,10 @@ $syncPollTimer.Add_Tick({
 })
 $syncPollTimer.Start()
 
+$form.Add_Shown({
+  $form.WindowState = [System.Windows.Forms.FormWindowState]::Normal
+  $form.Show()
+  $form.Activate()
+})
+
 [System.Windows.Forms.Application]::Run($form)

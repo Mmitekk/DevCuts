@@ -14,6 +14,13 @@ $MediaDir = Join-Path $RepoRoot "media"
 $LogFile = Join-Path $PSScriptRoot "watch.log"
 $MaxFileBytes = 95MB
 
+# Single-instance guard so two watchers never collide
+$createdNew = $false
+$mutex = New-Object System.Threading.Mutex($true, "DevCutsMediaWatcherMutex", [ref]$createdNew)
+if (-not $createdNew) {
+  exit 0
+}
+
 if (-not (Test-Path $MediaDir)) {
   New-Item -ItemType Directory -Path $MediaDir -Force | Out-Null
 }
@@ -52,7 +59,7 @@ function Invoke-SyncCommitAndPush {
 
   Push-Location $RepoRoot
   try {
-    $status = git status --porcelain -- media/
+    $status = git -c core.quotepath=false status --porcelain -- media/
     if (-not $status) {
       return $true
     }
@@ -63,7 +70,7 @@ function Invoke-SyncCommitAndPush {
     $modified = $lines.Count - $added - $deleted
 
     git add -A -- media/ | Out-Null
-    $staged = git diff --cached --name-only -- media/
+    $staged = git -c core.quotepath=false diff --cached --name-only -- media/
     if (-not $staged) {
       return $true
     }
@@ -77,11 +84,11 @@ function Invoke-SyncCommitAndPush {
     }
 
     Write-Log "Pushing to origin/$Branch..."
-    $pushOut = git push origin $Branch 2>&1
+    $pushOut = git -c http.postBuffer=524288000 push origin $Branch 2>&1
     if ($LASTEXITCODE -ne 0) {
       Write-Log "Push rejected, attempting pull --rebase..."
       git pull --rebase origin $Branch 2>&1 | Out-Null
-      $pushOut = git push origin $Branch 2>&1
+      $pushOut = git -c http.postBuffer=524288000 push origin $Branch 2>&1
       if ($LASTEXITCODE -ne 0) {
         Write-Log "ERROR: git push failed: $pushOut"
         return $false

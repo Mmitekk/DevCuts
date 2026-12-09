@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevCuts — скриншоты и видео разработки</title>
+<meta name="description" content="Монохромная Pinterest-лента материалов разработки: скриншоты, концепты, короткие видео и коллекции.">
+<meta property="og:title" content="DevCuts">
+<meta property="og:description" content="Скриншоты, концепты и видео разработки в реальном времени.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111'/%3E%3Cpath d='M9 9h6v6H9zm8 0h6v6h-6zM9 17h6v6H9zm8 2h6v4h-6z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="./">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="#17171a" stroke="rgba(255,255,255,0.18)"/>
+        <path d="M8.5 8.5h6.5v6.5H8.5zm8.5 0h6.5v6.5H17zM8.5 17h6.5v6.5H8.5zm8.5 2h6.5v4.5H17z" fill="#ececec"/>
+      </svg>
+      <span class="brand-name">Dev<b>Cuts</b></span>
+    </a>
+
+    <nav class="tabs" id="tabs" aria-label="Фильтр по типу">
+      <button class="tab active" data-tab="all">Все <span class="count" id="cnt-all">0</span></button>
+      <button class="tab" data-tab="image">Скриншоты <span class="count" id="cnt-image">0</span></button>
+      <button class="tab" data-tab="video">Видео <span class="count" id="cnt-video">0</span></button>
+      <button class="tab" data-tab="collection">Коллекции <span class="count" id="cnt-collection">0</span></button>
+    </nav>
+
+    <div class="controls">
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 105.3 14l4.4 4.3 1.4-1.4-4.3-4.4A8 8 0 0010 2zm0 2a6 6 0 110 12 6 6 0 010-12z"/></svg>
+        <input type="search" id="search" placeholder="Поиск по имени/папке…  ( / )" autocomplete="off" spellcheck="false">
+        <button class="search-clear" id="search-clear" aria-label="Очистить поиск" hidden>&times;</button>
+      </div>
+
+      <button class="icon-btn" id="refresh-btn" title="Обновить ленту сейчас" aria-label="Обновить ленту">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 4V1L8 5l4 4V6a6 6 0 015.2 9l1.5 1.3A8 8 0 0012 4zm-5.2 3L5.3 5.7A8 8 0 0012 20v3l4-4-4-4v3a6 6 0 01-5.2-9z"/></svg>
+      </button>
+
+      <button class="icon-btn" id="color-toggle" title="Показать цвет" aria-label="Показать цвет">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 2v16a8 8 0 000-16z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="meta-line">
+    <span class="live-dot" id="live-dot" title="Автообновление активно"></span>
+    <span id="meta-stats">Загрузка…</span>
+    <div class="meta-filters">
+      <select id="f-sort" title="Сортировка">
+        <option value="new">Сначала новые</option>
+        <option value="old">Сначала старые</option>
+        <option value="title">По названию</option>
+      </select>
+      <button class="ghost-btn small" id="f-reset" hidden>Сбросить</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="grid" id="gallery" aria-live="polite"></div>
+
+  <div class="empty" id="empty" hidden>
+    <div class="empty-mark">◻</div>
+    <p id="empty-text">Пока ничего нет. Добавьте файлы в папку <code>media/</code>.</p>
+    <button class="ghost-btn" id="empty-reset" hidden>Сбросить фильтры</button>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>Источник: папка <code>media/</code> этого репозитория (автосборка через GitHub Actions).</span>
+    <span>Хостинг — GitHub Pages. Обновляется автоматически.</span>
+  </div>
+</footer>
+
+<!-- модалка коллекции (папки) -->
+<div class="modal" id="collection-modal" hidden aria-modal="true" role="dialog">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-body collection-body">
+    <header class="player-top">
+      <span class="folder-pill">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V8a2 2 0 00-2-2h-8l-2-2z"/></svg>
+        Папка
+      </span>
+      <span class="player-title" id="col-title"></span>
+      <span class="player-badges" id="col-badges"></span>
+      <div class="player-actions">
+        <div class="seg" id="col-filter">
+          <button class="seg-btn active" data-col-kind="all">Все</button>
+          <button class="seg-btn" data-col-kind="image">Фото</button>
+          <button class="seg-btn" data-col-kind="video">Видео</button>
+        </div>
+        <button class="icon-btn" id="col-close" title="Закрыть (Esc)" aria-label="Закрыть">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z"/></svg>
+        </button>
+      </div>
+    </header>
+    <div class="collection-grid" id="collection-grid"></div>
+  </div>
+</div>
+
+<!-- модалка просмотра фото / видео -->
+<div class="modal player-modal" id="viewer-modal" hidden aria-modal="true" role="dialog">
+  <div class="modal-backdrop" data-close></div>
+  <div class="player-body sz-80" id="viewer-body">
+    <header class="player-top">
+      <span class="player-title" id="viewer-title"></span>
+      <span class="player-badges" id="viewer-badges"></span>
+      <div class="player-actions">
+        <a class="ghost-btn player-src" id="viewer-open-raw" href="#" target="_blank" rel="noopener">Оригинал ↗</a>
+        <div class="seg" id="viewer-sizes">
+          <button class="seg-btn" data-sz="50" title="50% ширины окна">50%</button>
+          <button class="seg-btn active" data-sz="80" title="80% ширины окна">80%</button>
+          <button class="seg-btn" data-sz="full" title="На весь экран">⤢</button>
+        </div>
+        <button class="icon-btn" id="viewer-close" title="Закрыть (Esc)" aria-label="Закрыть">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z"/></svg>
+        </button>
+      </div>
+    </header>
+    <div class="viewer-stage" id="viewer-stage"></div>
+    <button class="player-nav prev" id="viewer-prev" title="Предыдущее (←)" hidden>‹</button>
+    <button class="player-nav next" id="viewer-next" title="Следующее (→)" hidden>›</button>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="js/app.js?v=1"></script>
+</body>
+</html>

@@ -51,6 +51,23 @@ function Test-FilesReady {
   return $true
 }
 
+function Get-MediaPendingState {
+  Push-Location $RepoRoot
+  try {
+    $status = git -c core.quotepath=false status --porcelain -- media/ 2>$null
+    if (-not $status) {
+      return $null
+    }
+    # Include file lengths and mtimes so ongoing writes change the signature
+    $files = Get-ChildItem -Path $MediaDir -Recurse -File -ErrorAction SilentlyContinue |
+      Where-Object { $_.Name -ne ".gitkeep" -and $_.Name -ne "Thumbs.db" } |
+      ForEach-Object { "$($_.FullName)|$($_.Length)|$($_.LastWriteTimeUtc.Ticks)" }
+    return ($status -join "`n") + "::" + ($files -join ";")
+  } finally {
+    Pop-Location
+  }
+}
+
 function Invoke-SyncCommitAndPush {
   if (-not (Test-FilesReady)) {
     Write-Log "Some files are still being written/locked. Waiting..."
@@ -90,6 +107,7 @@ function Invoke-SyncCommitAndPush {
       Write-Log "git add failed (exit $LASTEXITCODE)"
       return $false
     }
+
     $staged = git -c core.quotepath=false diff --cached --name-only -- media/
     if (-not $staged) {
       return $true
@@ -121,63 +139,47 @@ function Invoke-SyncCommitAndPush {
   }
 }
 
-$watcher = New-Object System.IO.FileSystemWatcher
-$watcher.Path = $MediaDir
-$watcher.IncludeSubdirectories = $true
-$watcher.NotifyFilter = [System.IO.NotifyFilters]::FileName -bor
-                        [System.IO.NotifyFilters]::DirectoryName -bor
-                        [System.IO.NotifyFilters]::LastWrite -bor
-                        [System.IO.NotifyFilters]::Size
-$watcher.EnableRaisingEvents = $true
-
-$script:PendingSince = $null
-$script:LastEventAt = $null
-
-$onChange = {
-  param($sender, $e)
-  if ($e.Name -match "(^|\\)\.gitkeep$" -or $e.Name -match "(^|\\)Thumbs\.db$") { return }
-  $now = Get-Date
-  if ($null -eq $script:PendingSince) {
-    Write-Host "[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] Detected change: $($e.ChangeType) -> $($e.Name). Waiting ${DebounceSeconds}s..."
-  }
-  $script:PendingSince = $now
-  $script:LastEventAt = $now
-}
-
-$handlers = @(
-  (Register-ObjectEvent $watcher Created -Action $onChange),
-  (Register-ObjectEvent $watcher Changed -Action $onChange),
-  (Register-ObjectEvent $watcher Deleted -Action $onChange),
-  (Register-ObjectEvent $watcher Renamed -Action $onChange)
-)
-
 Write-Log "DevCuts watcher started on '$MediaDir' (debounce: ${DebounceSeconds}s, branch: $Branch)."
 
 # Sync any pre-existing uncommitted media changes on startup
 Invoke-SyncCommitAndPush | Out-Null
 
+$lastSig = $null
+$lastChangeAt = $null
+
 try {
   while ($true) {
-    Start-Sleep -Milliseconds 1000
-    if ($null -ne $script:LastEventAt) {
-      $elapsed = ((Get-Date) - $script:LastEventAt).TotalSeconds
+    Start-Sleep -Seconds 2
+    $sig = Get-MediaPendingState
+    if ($null -eq $sig) {
+      $lastSig = $null
+      $lastChangeAt = $null
+      continue
+    }
+
+    if ($sig -ne $lastSig) {
+      if ($null -eq $lastSig) {
+        Write-Log "Detected changes in media/. Waiting ${DebounceSeconds}s..."
+      }
+      $lastSig = $sig
+      $lastChangeAt = Get-Date
+      continue
+    }
+
+    if ($null -ne $lastChangeAt) {
+      $elapsed = ((Get-Date) - $lastChangeAt).TotalSeconds
       if ($elapsed -ge $DebounceSeconds) {
         $ok = Invoke-SyncCommitAndPush
         if ($ok) {
-          $script:PendingSince = $null
-          $script:LastEventAt = $null
+          $lastSig = $null
+          $lastChangeAt = $null
         } else {
           # Retry in 5s if files were locked or push had a transient issue
-          $script:LastEventAt = (Get-Date).AddSeconds(-($DebounceSeconds - 5))
+          $lastChangeAt = (Get-Date).AddSeconds(-($DebounceSeconds - 5))
         }
       }
     }
   }
 } finally {
-  $watcher.EnableRaisingEvents = $false
-  foreach ($h in $handlers) {
-    Unregister-Event -SubscriptionId $h.SubscriptionId -ErrorAction SilentlyContinue
-  }
-  $watcher.Dispose()
   Write-Log "DevCuts watcher stopped."
 }

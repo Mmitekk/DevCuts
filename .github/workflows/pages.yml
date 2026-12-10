@@ -34,13 +34,22 @@ jobs:
       - name: Build media manifest
         run: node tools/build-manifest.mjs
 
+      - name: Stage static site
+        run: |
+          mkdir -p _site
+          cp index.html _site/
+          cp -r css js data media _site/
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
+
+      - name: Wait for artifact indexing
+        run: sleep 12
 
       - name: Deploy to GitHub Pages
         id: deployment

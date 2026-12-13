@@ -88,18 +88,35 @@ function readImageDimensions(filePath, ext) {
   return null;
 }
 
+// Parse timestamp from common screenshot/recording filenames (e.g. "2026-12-10 010111" or "2026-12-10_01-01-11")
+function parseDateFromFilename(filename) {
+  const m = /(\d{4})-(\d{2})-(\d{2})[ _T-](\d{2})[:-]?(\d{2})[:-]?(\d{2})/.exec(filename);
+  if (m) {
+    const iso = `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}Z`;
+    const d = new Date(iso);
+    if (!Number.isNaN(d.getTime())) return d.toISOString();
+  }
+  const compact = /(\d{4})(\d{2})(\d{2})[ _-](\d{2})(\d{2})(\d{2})/.exec(filename);
+  if (compact) {
+    const iso = `${compact[1]}-${compact[2]}-${compact[3]}T${compact[4]}:${compact[5]}:${compact[6]}Z`;
+    const d = new Date(iso);
+    if (!Number.isNaN(d.getTime())) return d.toISOString();
+  }
+  return null;
+}
+
 // Get last commit timestamp for a relative path; fallback to file mtime
 function getGitTimestampMap() {
   const map = new Map();
   try {
     const out = execFileSync(
       'git',
-      ['log', '--name-only', '--format=__TS__%cI', '--', 'media/'],
+      ['-c', 'core.quotepath=false', 'log', '--name-only', '--format=__TS__%cI', '--', 'media/'],
       { cwd: ROOT, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 }
     );
     let currentTs = null;
     for (const rawLine of out.split(/\r?\n/)) {
-      const line = rawLine.trim();
+      const line = rawLine.trim().replace(/^"(.*)"$/, '$1');
       if (!line) continue;
       if (line.startsWith('__TS__')) {
         currentTs = line.slice(6);
@@ -123,7 +140,8 @@ function buildFileEntry(absPath, relPosix, gitTsMap) {
   if (!kind) return null;
 
   const stat = fs.statSync(absPath);
-  const addedAt = gitTsMap.get(relPosix) || stat.mtime.toISOString();
+  const filename = path.basename(absPath);
+  const addedAt = parseDateFromFilename(filename) || gitTsMap.get(relPosix) || stat.mtime.toISOString();
   const dims = kind === 'image' ? readImageDimensions(absPath, ext) : null;
 
   return {
